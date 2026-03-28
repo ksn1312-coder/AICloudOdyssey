@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azure vs AWS vs GCP — Visual Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green-dark:  #1a5c38;
+  --green-mid:   #2e7d52;
+  --green-soft:  #3a9463;
+  --green-pale:  #d4edda;
+  --green-bg:    #f0f9f4;
+  --white:       #ffffff;
+  --azure:       #0078D4;
+  --azure-light: #50a3e0;
+  --azure-bg:    #e8f3fc;
+  --aws:         #FF9900;
+  --aws-dark:    #c47700;
+  --aws-bg:      #fff4e0;
+  --gcp:         #1aa260;
+  --gcp-bg:      #e6f7ee;
+  --text-dark:   #1a2e25;
+  --text-mid:    #3d5a48;
+  --text-light:  #6b8a76;
+  --border:      #c2dece;
+  --shadow:      0 2px 12px rgba(30,90,55,0.10);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--green-bg);
+  color: var(--text-dark);
+  min-height: 100vh;
+  padding-bottom: 3rem;
+}
+
+/* ── HEADER ── */
+header {
+  background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 60%, var(--green-soft) 100%);
+  color: white;
+  text-align: center;
+  padding: 2rem 1.2rem 1.6rem;
+  position: relative;
+  overflow: hidden;
+}
+header::before {
+  content:''; position:absolute; top:-40px; right:-40px;
+  width:200px; height:200px;
+  background:rgba(255,255,255,0.06); border-radius:50%;
+}
+header::after {
+  content:''; position:absolute; bottom:-60px; left:-30px;
+  width:160px; height:160px;
+  background:rgba(255,255,255,0.04); border-radius:50%;
+}
+.header-badge {
+  display:inline-block;
+  background:rgba(255,255,255,0.15);
+  border:1px solid rgba(255,255,255,0.25);
+  border-radius:20px;
+  padding:0.25rem 0.9rem;
+  font-size:0.68rem; letter-spacing:2px;
+  text-transform:uppercase; font-weight:600; margin-bottom:0.8rem;
+}
+.header-title {
+  font-family:'Space Mono', monospace;
+  font-size: clamp(1.4rem, 6vw, 2.2rem);
+  font-weight:700; line-height:1.2; margin-bottom:0.4rem;
+}
+.header-title .az { color:#60b4ff; }
+.header-title .aw { color:#ffcc66; }
+.header-title .gc { color:#7de8a8; }
+.header-sub { font-size:0.85rem; color:rgba(255,255,255,0.7); font-weight:300; }
+
+/* ── TAB NAV ── */
+.tab-nav {
+  display:flex;
+  background: var(--white);
+  border-bottom: 2px solid var(--green-pale);
+  position: sticky; top:0; z-index:100;
+  box-shadow: 0 2px 8px rgba(30,90,55,0.08);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tab-nav::-webkit-scrollbar { display:none; }
+.tab-btn {
+  flex: 0 0 auto;
+  padding: 0.85rem 1.1rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-light);
+  border: none; background: transparent;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.tab-btn.active {
+  color: var(--green-dark);
+  border-bottom-color: var(--green-mid);
+}
+
+/* ── SECTIONS ── */
+.section { display:none; padding: 1.2rem 1rem; max-width:640px; margin:0 auto; }
+.section.active { display:block; }
+
+/* ── OVERVIEW DIAGRAM ── */
+.overview-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.7rem;
+  margin-bottom: 1.2rem;
+}
+.cloud-card {
+  background: var(--white);
+  border-radius: 16px;
+  border: 2px solid var(--border);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.cloud-card-header {
+  padding: 0.8rem 0.5rem 0.5rem;
+}
+.cloud-avatar {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center; justify-content: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.8rem; font-weight: 700;
+  color: white; margin-bottom: 0.4rem;
+}
+.cloud-card-name {
+  font-size: 0.7rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.cloud-card-company {
+  font-size: 0.6rem; color: var(--text-light); font-weight: 400;
+}
+.cloud-card-body {
+  padding: 0.5rem 0.5rem 0.8rem;
+  border-top: 1px solid var(--green-pale);
+}
+.strength-bar {
+  margin: 0.3rem 0;
+  font-size: 0.62rem;
+  color: var(--text-mid);
+  font-weight: 500;
+  text-align: left;
+}
+.bar-track {
+  height: 5px; background: var(--green-pale);
+  border-radius: 10px; margin-top: 2px; overflow: hidden;
+}
+.bar-fill {
+  height: 100%; border-radius: 10px;
+  transition: width 1s ease;
+}
+
+/* ── RADAR / SCORECARD ── */
+.scorecard {
+  background: var(--white);
+  border-radius: 16px;
+  border: 1.5px solid var(--border);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  margin-bottom: 1rem;
+}
+.scorecard-title {
+  background: linear-gradient(90deg, var(--green-dark), var(--green-mid));
+  color: white;
+  padding: 0.7rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.score-row {
+  display: grid;
+  grid-template-columns: 110px 1fr 1fr 1fr;
+  align-items: center;
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--green-pale);
+  gap: 0.4rem;
+}
+.score-row:last-child { border-bottom: none; }
+.score-label {
+  font-size: 0.72rem; font-weight: 600; color: var(--text-mid);
+}
+.score-dot-wrap { display:flex; align-items:center; gap:3px; }
+.score-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  display: inline-block; flex-shrink: 0;
+}
+.score-dot.filled-az { background: var(--azure); }
+.score-dot.filled-aw { background: var(--aws); }
+.score-dot.filled-gc { background: var(--gcp); }
+.score-dot.empty { background: var(--green-pale); }
+.score-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem; font-weight: 700;
+  margin-left: 4px; color: var(--text-light);
+}
+
+/* ── ARCH DIAGRAM (SVG based) ── */
+.arch-wrap {
+  background: var(--white);
+  border-radius: 16px;
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow);
+  padding: 1rem;
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+.arch-title {
+  font-size: 0.72rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1px;
+  color: var(--green-mid); margin-bottom: 0.8rem;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.arch-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+svg.arch-svg {
+  width: 100%; height: auto;
+  display: block;
+}
+
+/* ── CATEGORY DIAGRAM ── */
+.cat-diagram {
+  background: var(--white);
+  border-radius: 16px;
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow);
+  margin-bottom: 0.8rem;
+  overflow: hidden;
+}
+.cat-diagram-header {
+  background: linear-gradient(90deg, var(--green-dark), var(--green-mid));
+  color: white;
+  padding: 0.65rem 1rem;
+  font-size: 0.8rem; font-weight: 700;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.cat-diagram-icon { font-size: 1rem; }
+.cat-rows { padding: 0; }
+.cat-service-row {
+  display: grid;
+  grid-template-columns: 100px 1fr 1fr 1fr;
+  gap: 0; border-bottom: 1px solid var(--green-pale);
+  font-size: 0.72rem;
+}
+.cat-service-row:last-child { border-bottom: none; }
+.cat-service-row > div {
+  padding: 0.55rem 0.6rem;
+  border-right: 1px solid var(--green-pale);
+  line-height: 1.3;
+}
+.cat-service-row > div:last-child { border-right: none; }
+.row-label { font-weight: 600; color: var(--text-dark); background: var(--green-bg); }
+.row-az { color: var(--azure); font-weight: 500; }
+.row-aw { color: var(--aws-dark); font-weight: 500; }
+.row-gc { color: var(--gcp); font-weight: 500; }
+.col-headers {
+  display: grid;
+  grid-template-columns: 100px 1fr 1fr 1fr;
+  background: var(--green-pale);
+  font-size: 0.62rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.col-headers > div { padding: 0.35rem 0.6rem; }
+.col-az { color: var(--azure); }
+.col-aw { color: var(--aws-dark); }
+.col-gc { color: var(--gcp); }
+
+/* ── FILTER BAR (for services tab) ── */
+.filter-scroll {
+  display: flex; gap: 0.45rem;
+  overflow-x: auto; padding-bottom: 2px;
+  scrollbar-width: none; margin-bottom: 1rem;
+}
+.filter-scroll::-webkit-scrollbar { display: none; }
+.filter-btn {
+  background: var(--green-bg);
+  border: 1.5px solid var(--border);
+  color: var(--text-mid);
+  padding: 0.35rem 0.8rem;
+  border-radius: 20px; font-size: 0.72rem;
+  font-weight: 600; cursor: pointer;
+  white-space: nowrap; transition: all 0.18s;
+}
+.filter-btn.active { background: var(--green-dark); border-color: var(--green-dark); color: white; }
+
+.svc-card {
+  background: var(--white);
+  border-radius: 14px; border: 1.5px solid var(--border);
+  margin-bottom: 0.7rem; overflow: hidden; box-shadow: var(--shadow);
+}
+.svc-card-header {
+  background: linear-gradient(90deg, var(--green-dark), var(--green-mid));
+  color: white; padding: 0.6rem 1rem;
+  font-size: 0.8rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.svc-cat-pill {
+  font-size: 0.58rem; background: rgba(255,255,255,0.2);
+  padding: 0.15rem 0.5rem; border-radius: 10px;
+  text-transform: uppercase; letter-spacing: 0.3px;
+}
+.svc-body { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+.svc-cell {
+  padding: 0.7rem 0.65rem;
+  border-right: 1px solid var(--green-pale);
+}
+.svc-cell:last-child { border-right: none; }
+.svc-provider { font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 0.2rem; }
+.svc-provider.az { color: var(--azure); }
+.svc-provider.aw { color: var(--aws); }
+.svc-provider.gc { color: var(--gcp); }
+.svc-name { font-size: 0.76rem; font-weight: 600; color: var(--text-dark); line-height: 1.3; }
+.svc-note { font-size: 0.65rem; color: var(--text-light); margin-top: 1px; line-height: 1.3; }
+
+/* category label */
+.cat-section-label {
+  display: flex; align-items: center; gap: 0.6rem;
+  margin: 1.2rem 0 0.6rem;
+  font-size: 0.68rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--green-mid);
+}
+.cat-section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* ── TIP BOX ── */
+.tip-box {
+  background: white; border: 1.5px solid var(--border);
+  border-left: 4px solid var(--green-mid); border-radius: 12px;
+  padding: 1rem; margin-bottom: 1rem; box-shadow: var(--shadow);
+}
+.tip-box h4 {
+  font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px;
+  color: var(--green-mid); font-weight: 700; margin-bottom: 0.5rem;
+}
+.tip-row {
+  display: flex; justify-content: space-between;
+  font-size: 0.74rem; padding: 0.3rem 0;
+  border-bottom: 1px solid var(--green-pale); color: var(--text-mid);
+}
+.tip-row:last-child { border-bottom: none; }
+.tip-row span { font-weight: 600; color: var(--green-dark); }
+
+/* stats */
+.stats-strip {
+  display: flex; gap: 0.6rem; margin-bottom: 1.2rem;
+}
+.stat-card {
+  flex:1; background: white; border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 0.75rem 0.5rem;
+  text-align: center; box-shadow: var(--shadow);
+}
+.stat-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 1.3rem; font-weight: 700; color: var(--green-dark); line-height:1;
+}
+.stat-lbl {
+  font-size: 0.6rem; color: var(--text-light); font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.5px; margin-top: 0.3rem;
+}
+
+footer {
+  text-align:center; padding: 2rem 1rem 1rem;
+  font-size: 0.72rem; color: var(--text-light);
+}
+footer strong { color: var(--green-mid); }
+
+/* animations */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(16px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.section.active > * {
+  animation: fadeUp 0.35s ease forwards;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">☁ Cloud Reference 2025</div>
+  <div class="header-title">
+    <span class="az">Azure</span> · <span class="aw">AWS</span> · <span class="gc">GCP</span>
+  </div>
+  <p class="header-sub">Diagrammatic Visual Guide — Mobile Friendly</p>
+</header>
+
+<!-- TAB NAV -->
+<div class="tab-nav">
+  <button class="tab-btn active" data-tab="overview">Overview</button>
+  <button class="tab-btn" data-tab="scorecard">Scorecard</button>
+  <button class="tab-btn" data-tab="architecture">Architecture</button>
+  <button class="tab-btn" data-tab="categories">By Category</button>
+  <button class="tab-btn" data-tab="services">All Services</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- TAB 1: OVERVIEW -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="section active" id="tab-overview">
+
+  <div class="stats-strip">
+    <div class="stat-card"><div class="stat-num">40+</div><div class="stat-lbl">Services</div></div>
+    <div class="stat-card"><div class="stat-num">9</div><div class="stat-lbl">Categories</div></div>
+    <div class="stat-card"><div class="stat-num">3</div><div class="stat-lbl">Clouds</div></div>
+  </div>
+
+  <!-- 3 Cloud Cards -->
+  <div class="overview-grid">
+    <!-- Azure -->
+    <div class="cloud-card">
+      <div class="cloud-card-header">
+        <div class="cloud-avatar" style="background:var(--azure);">Az</div>
+        <div class="cloud-card-name" style="color:var(--azure);">Azure</div>
+        <div class="cloud-card-company">Microsoft</div>
+      </div>
+      <div class="cloud-card-body">
+        <div class="strength-bar">Enterprise<div class="bar-track"><div class="bar-fill" style="width:95%;background:var(--azure);"></div></div></div>
+        <div class="strength-bar">AI / OpenAI<div class="bar-track"><div class="bar-fill" style="width:92%;background:var(--azure);"></div></div></div>
+        <div class="strength-bar">Hybrid Cloud<div class="bar-track"><div class="bar-fill" style="width:90%;background:var(--azure);"></div></div></div>
+        <div class="strength-bar">DevOps<div class="bar-track"><div class="bar-fill" style="width:85%;background:var(--azure);"></div></div></div>
+      </div>
+    </div>
+    <!-- AWS -->
+    <div class="cloud-card">
+      <div class="cloud-card-header">
+        <div class="cloud-avatar" style="background:var(--aws);color:#333;">AW</div>
+        <div class="cloud-card-name" style="color:var(--aws-dark);">AWS</div>
+        <div class="cloud-card-company">Amazon</div>
+      </div>
+      <div class="cloud-card-body">
+        <div class="strength-bar">Maturity<div class="bar-track"><div class="bar-fill" style="width:98%;background:var(--aws);"></div></div></div>
+        <div class="strength-bar">Services<div class="bar-track"><div class="bar-fill" style="width:98%;background:var(--aws);"></div></div></div>
+        <div class="strength-bar">Ecosystem<div class="bar-track"><div class="bar-fill" style="width:95%;background:var(--aws);"></div></div></div>
+        <div class="strength-bar">Market Share<div class="bar-track"><div class="bar-fill" style="width:93%;background:var(--aws);"></div></div></div>
+      </div>
+    </div>
+    <!-- GCP -->
+    <div class="cloud-card">
+      <div class="cloud-card-header">
+        <div class="cloud-avatar" style="background:var(--gcp);">GC</div>
+        <div class="cloud-card-name" style="color:var(--gcp);">GCP</div>
+        <div class="cloud-card-company">Google</div>
+      </div>
+      <div class="cloud-card-body">
+        <div class="strength-bar">BigQuery<div class="bar-track"><div class="bar-fill" style="width:99%;background:var(--gcp);"></div></div></div>
+        <div class="strength-bar">Kubernetes<div class="bar-track"><div class="bar-fill" style="width:97%;background:var(--gcp);"></div></div></div>
+        <div class="strength-bar">Network<div class="bar-track"><div class="bar-fill" style="width:96%;background:var(--gcp);"></div></div></div>
+        <div class="strength-bar">ML/AI<div class="bar-track"><div class="bar-fill" style="width:90%;background:var(--gcp);"></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip-box">
+    <h4>⚡ Best-in-Class Picks</h4>
+    <div class="tip-row">Data Warehouse / Analytics <span>GCP BigQuery</span></div>
+    <div class="tip-row">Enterprise Identity (IAM) <span>Azure Entra ID</span></div>
+    <div class="tip-row">GenAI / LLM Access <span>Azure OpenAI</span></div>
+    <div class="tip-row">Multi-Model AI <span>AWS Bedrock</span></div>
+    <div class="tip-row">Kubernetes (K8s) <span>GCP GKE</span></div>
+    <div class="tip-row">Broadest Service Catalog <span>AWS</span></div>
+    <div class="tip-row">Global Network Speed <span>GCP Backbone</span></div>
+    <div class="tip-row">Hybrid / On-Prem <span>Azure Arc</span></div>
+  </div>
+
+  <!-- Market Share Diagram -->
+  <div class="arch-wrap">
+    <div class="arch-title">Market Share 2024 (approx.)</div>
+    <svg class="arch-svg" viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+      <!-- AWS bar -->
+      <rect x="30" y="30" width="156" height="34" rx="6" fill="#FF9900" opacity="0.15"/>
+      <rect x="30" y="30" width="156" height="34" rx="6" fill="url(#awsGrad)"/>
+      <text x="42" y="52" font-family="Plus Jakarta Sans" font-size="11" font-weight="700" fill="white">AWS</text>
+      <text x="192" y="52" font-family="Space Mono" font-size="11" font-weight="700" fill="#c47700">32%</text>
+
+      <!-- Azure bar -->
+      <rect x="30" y="76" width="108" height="34" rx="6" fill="#0078D4" opacity="0.15"/>
+      <rect x="30" y="76" width="108" height="34" rx="6" fill="url(#azGrad)"/>
+      <text x="42" y="98" font-family="Plus Jakarta Sans" font-size="11" font-weight="700" fill="white">Azure</text>
+      <text x="144" y="98" font-family="Space Mono" font-size="11" font-weight="700" fill="#0078D4">22%</text>
+
+      <!-- GCP bar -->
+      <rect x="30" y="122" width="54" height="34" rx="6" fill="#1aa260" opacity="0.15"/>
+      <rect x="30" y="122" width="54" height="34" rx="6" fill="url(#gcpGrad)"/>
+      <text x="42" y="144" font-family="Plus Jakarta Sans" font-size="10" font-weight="700" fill="white">GCP</text>
+      <text x="90" y="144" font-family="Space Mono" font-size="11" font-weight="700" fill="#1aa260">11%</text>
+
+      <defs>
+        <linearGradient id="awsGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#FF9900"/>
+          <stop offset="100%" stop-color="#e68a00"/>
+        </linearGradient>
+        <linearGradient id="azGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#0078D4"/>
+          <stop offset="100%" stop-color="#0063b1"/>
+        </linearGradient>
+        <linearGradient id="gcpGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#1aa260"/>
+          <stop offset="100%" stop-color="#158a50"/>
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- TAB 2: SCORECARD -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="section" id="tab-scorecard">
+
+  <div class="scorecard">
+    <div class="scorecard-title">Head-to-Head Scorecard (out of 5)</div>
+
+    <!-- header row -->
+    <div class="score-row" style="background:var(--green-bg);">
+      <div class="score-label" style="font-size:0.65rem;color:var(--text-light);">CATEGORY</div>
+      <div style="font-size:0.65rem;font-weight:700;color:var(--azure);text-align:center;">AZURE</div>
+      <div style="font-size:0.65rem;font-weight:700;color:var(--aws-dark);text-align:center;">AWS</div>
+      <div style="font-size:0.65rem;font-weight:700;color:var(--gcp);text-align:center;">GCP</div>
+    </div>
+
+    <div id="scorecardRows"></div>
+  </div>
+
+  <!-- Radar SVG -->
+  <div class="arch-wrap">
+    <div class="arch-title">Capability Radar</div>
+    <svg class="arch-svg" viewBox="0 0 320 280" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <polygon id="grid5" points="160,40 248,100 216,200 104,200 72,100" fill="none" stroke="#c2dece" stroke-width="1"/>
+      </defs>
+      <!-- Grid polygons -->
+      <g opacity="0.5">
+        <polygon points="160,40 248,100 216,200 104,200 72,100" fill="none" stroke="#c2dece" stroke-width="1"/>
+        <polygon points="160,64 233.6,112 207.8,186 112.2,186 86.4,112" fill="none" stroke="#c2dece" stroke-width="1"/>
+        <polygon points="160,88 219.2,124 199.5,172 120.5,172 100.8,124" fill="none" stroke="#c2dece" stroke-width="1"/>
+        <polygon points="160,112 204.8,136 191.2,158 128.8,158 115.2,136" fill="none" stroke="#c2dece" stroke-width="1"/>
+        <polygon points="160,136 190.4,148 182.9,144 137.1,144 129.6,148" fill="none" stroke="#c2dece" stroke-width="1"/>
+      </g>
+      <!-- Axes -->
+      <line x1="160" y1="40" x2="160" y2="200" stroke="#c2dece" stroke-width="1"/>
+      <line x1="160" y1="120" x2="248" y2="100" stroke="#c2dece" stroke-width="1"/>
+      <line x1="160" y1="120" x2="216" y2="200" stroke="#c2dece" stroke-width="1"/>
+      <line x1="160" y1="120" x2="104" y2="200" stroke="#c2dece" stroke-width="1"/>
+      <line x1="160" y1="120" x2="72" y2="100" stroke="#c2dece" stroke-width="1"/>
+
+      <!-- AWS polygon (5 axes: Compute, Storage, Database, AI, DevOps) -->
+      <!-- Scale: 5=outer, 1=inner. outer coords scaled -->
+      <!-- AWS: Compute 5, Storage 5, DB 4.5, AI 4, DevOps 4 -->
+      <polygon points="160,40 248,100 212,196 106,196 75,103"
+        fill="rgba(255,153,0,0.15)" stroke="#FF9900" stroke-width="2.5" stroke-linejoin="round"/>
+
+      <!-- Azure: Compute 4.5, Storage 4, DB 4, AI 5, DevOps 5 -->
+      <polygon points="160,50 233,107 209,193 112,192 73,101"
+        fill="rgba(0,120,212,0.12)" stroke="#0078D4" stroke-width="2.5" stroke-linejoin="round"/>
+
+      <!-- GCP: Compute 4, Storage 4, DB 4.5, AI 4.5, DevOps 4 -->
+      <polygon points="160,57 226,108 211,195 109,194 78,106"
+        fill="rgba(26,162,96,0.12)" stroke="#1aa260" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5,3"/>
+
+      <!-- Labels -->
+      <text x="160" y="32" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-mid)">Compute</text>
+      <text x="258" y="98" text-anchor="start" font-size="10" font-weight="700" fill="var(--text-mid)">Storage</text>
+      <text x="222" y="214" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-mid)">Database</text>
+      <text x="98" y="214" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-mid)">AI / ML</text>
+      <text x="52" y="98" text-anchor="end" font-size="10" font-weight="700" fill="var(--text-mid)">DevOps</text>
+
+      <!-- Legend -->
+      <rect x="68" y="230" width="12" height="4" rx="2" fill="#FF9900"/>
+      <text x="84" y="235" font-size="9" fill="var(--text-mid)" font-weight="600">AWS</text>
+      <rect x="120" y="230" width="12" height="4" rx="2" fill="#0078D4"/>
+      <text x="136" y="235" font-size="9" fill="var(--text-mid)" font-weight="600">Azure</text>
+      <line x1="180" y1="232" x2="192" y2="232" stroke="#1aa260" stroke-width="2" stroke-dasharray="3,2"/>
+      <text x="196" y="235" font-size="9" fill="var(--text-mid)" font-weight="600">GCP</text>
+    </svg>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- TAB 3: ARCHITECTURE -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="section" id="tab-architecture">
+
+  <!-- Typical Cloud Architecture Diagram -->
+  <div class="arch-wrap">
+    <div class="arch-title">Typical Web App Architecture</div>
+    <svg class="arch-svg" viewBox="0 0 320 380" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#c2dece"/>
+        </marker>
+      </defs>
+
+      <!-- USER -->
+      <circle cx="160" cy="26" r="18" fill="white" stroke="#c2dece" stroke-width="2"/>
+      <text x="160" y="22" text-anchor="middle" font-size="14">👤</text>
+      <text x="160" y="35" text-anchor="middle" font-size="8" font-weight="700" fill="var(--text-mid)">USER</text>
+
+      <!-- Arrow down -->
+      <line x1="160" y1="44" x2="160" y2="66" stroke="#c2dece" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+      <!-- CDN Row -->
+      <rect x="68" y="68" width="184" height="36" rx="10" fill="white" stroke="#c2dece" stroke-width="1.5"/>
+      <text x="160" y="83" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text-mid)">CDN / DNS</text>
+      <text x="90" y="97" text-anchor="middle" font-size="7.5" fill="var(--azure)">Azure Front Door</text>
+      <text x="160" y="97" text-anchor="middle" font-size="7.5" fill="var(--aws-dark)">CloudFront/Route53</text>
+      <text x="233" y="97" text-anchor="middle" font-size="7.5" fill="var(--gcp)">Cloud CDN/DNS</text>
+
+      <!-- Arrow -->
+      <line x1="160" y1="104" x2="160" y2="124" stroke="#c2dece" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+      <!-- Load Balancer -->
+      <rect x="80" y="126" width="160" height="36" rx="10" fill="white" stroke="#c2dece" stroke-width="1.5"/>
+      <text x="160" y="141" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text-mid)">Load Balancer</text>
+      <text x="105" y="155" text-anchor="middle" font-size="7.5" fill="var(--azure)">App Gateway</text>
+      <text x="160" y="155" text-anchor="middle" font-size="7.5" fill="var(--aws-dark)">ALB</text>
+      <text x="218" y="155" text-anchor="middle" font-size="7.5" fill="var(--gcp)">HTTP(S) LB</text>
+
+      <!-- Arrow -->
+      <line x1="160" y1="162" x2="160" y2="182" stroke="#c2dece" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+      <!-- App / Compute -->
+      <rect x="50" y="184" width="220" height="40" rx="10" fill="var(--green-bg)" stroke="var(--green-mid)" stroke-width="1.5"/>
+      <text x="160" y="199" text-anchor="middle" font-size="9" font-weight="700" fill="var(--green-dark)">Compute / App Layer</text>
+      <text x="90" y="214" text-anchor="middle" font-size="7.5" fill="var(--azure)">AKS / App Service</text>
+      <text x="160" y="214" text-anchor="middle" font-size="7.5" fill="var(--aws-dark)">EKS / Beanstalk</text>
+      <text x="238" y="214" text-anchor="middle" font-size="7.5" fill="var(--gcp)">GKE / App Engine</text>
+
+      <!-- Two arrows down -->
+      <line x1="110" y1="224" x2="95" y2="254" stroke="#c2dece" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="210" y1="224" x2="225" y2="254" stroke="#c2dece" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+      <!-- Database box -->
+      <rect x="30" y="256" width="120" height="44" rx="10" fill="white" stroke="#c2dece" stroke-width="1.5"/>
+      <text x="90" y="271" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text-mid)">Database</text>
+      <text x="60" y="284" text-anchor="middle" font-size="7" fill="var(--azure)">SQL DB / Cosmos</text>
+      <text x="90" y="293" text-anchor="middle" font-size="7" fill="var(--aws-dark)">RDS / DynamoDB</text>
+      <text x="120" y="302" text-anchor="middle" font-size="7" fill="var(--gcp)">Cloud SQL / Firestore</text>
+
+      <!-- Storage box -->
+      <rect x="170" y="256" width="120" height="44" rx="10" fill="white" stroke="#c2dece" stroke-width="1.5"/>
+      <text x="230" y="271" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text-mid)">Object Storage</text>
+      <text x="195" y="284" text-anchor="middle" font-size="7.5" fill="var(--azure)">Blob Storage</text>
+      <text x="230" y="293" text-anchor="middle" font-size="7.5" fill="var(--aws-dark)">Amazon S3</text>
+      <text x="265" y="302" text-anchor="middle" font-size="7.5" fill="var(--gcp)">Cloud Storage</text>
+
+      <!-- Monitoring strip -->
+      <rect x="30" y="318" width="260" height="32" rx="10" fill="white" stroke="#c2dece" stroke-width="1.5"/>
+      <text x="160" y="331" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text-mid)">Monitoring &amp; Logging</text>
+      <text x="80" y="342" text-anchor="middle" font-size="7.5" fill="var(--azure)">Azure Monitor</text>
+      <text x="160" y="342" text-anchor="middle" font-size="7.5" fill="var(--aws-dark)">CloudWatch</text>
+      <text x="245" y="342" text-anchor="middle" font-size="7.5" fill="var(--gcp)">Cloud Monitoring</text>
+
+      <!-- Monitoring lines -->
+      <line x1="90" y1="300" x2="110" y2="318" stroke="#c2dece" stroke-width="1" stroke-dasharray="3,2"/>
+      <line x1="230" y1="300" x2="210" y2="318" stroke="#c2dece" stroke-width="1" stroke-dasharray="3,2"/>
+      <line x1="160" y1="224" x2="160" y2="318" stroke="#c2dece" stroke-width="1" stroke-dasharray="3,2"/>
+    </svg>
+  </div>
+
+  <!-- Security Layer -->
+  <div class="arch-wrap">
+    <div class="arch-title">Security Layer Comparison</div>
+    <svg class="arch-svg" viewBox="0 0 320 220" xmlns="http://www.w3.org/2000/svg">
+      <!-- Shield shapes -->
+      <!-- Azure -->
+      <path d="M80,30 L110,30 L110,75 Q110,100 80,110 Q50,100 50,75 L50,30 Z"
+        fill="rgba(0,120,212,0.12)" stroke="#0078D4" stroke-width="2"/>
+      <text x="80" y="60" text-anchor="middle" font-size="8" font-weight="700" fill="#0078D4">Azure</text>
+      <text x="80" y="72" text-anchor="middle" font-size="7" fill="var(--text-mid)">Entra ID</text>
+      <text x="80" y="82" text-anchor="middle" font-size="7" fill="var(--text-mid)">Key Vault</text>
+      <text x="80" y="92" text-anchor="middle" font-size="7" fill="var(--text-mid)">Sentinel</text>
+
+      <!-- AWS -->
+      <path d="M170,30 L200,30 L200,75 Q200,100 170,110 Q140,100 140,75 L140,30 Z"
+        fill="rgba(255,153,0,0.12)" stroke="#FF9900" stroke-width="2"/>
+      <text x="170" y="60" text-anchor="middle" font-size="8" font-weight="700" fill="#c47700">AWS</text>
+      <text x="170" y="72" text-anchor="middle" font-size="7" fill="var(--text-mid)">IAM</text>
+      <text x="170" y="82" text-anchor="middle" font-size="7" fill="var(--text-mid)">Secrets Mgr</text>
+      <text x="170" y="92" text-anchor="middle" font-size="7" fill="var(--text-mid)">GuardDuty</text>
+
+      <!-- GCP -->
+      <path d="M260,30 L290,30 L290,75 Q290,100 260,110 Q230,100 230,75 L230,30 Z"
+        fill="rgba(26,162,96,0.12)" stroke="#1aa260" stroke-width="2"/>
+      <text x="260" y="60" text-anchor="middle" font-size="8" font-weight="700" fill="#1aa260">GCP</text>
+      <text x="260" y="72" text-anchor="middle" font-size="7" fill="var(--text-mid)">Cloud IAM</text>
+      <text x="260" y="82" text-anchor="middle" font-size="7" fill="var(--text-mid)">Secret Mgr</text>
+      <text x="260" y="92" text-anchor="middle" font-size="7" fill="var(--text-mid)">SCC</text>
+
+      <!-- DDoS & WAF row -->
+      <rect x="20" y="126" width="280" height="28" rx="8" fill="white" stroke="#c2dece" stroke-width="1.5"/>
+      <text x="160" y="138" text-anchor="middle" font-size="8" font-weight="700" fill="var(--text-mid)">DDoS Protection &amp; WAF</text>
+      <text x="66" y="148" text-anchor="middle" font-size="7" fill="var(--azure)">Azure DDoS + WAF</text>
+      <text x="166" y="148" text-anchor="middle" font-size="7" fill="var(--aws-dark)">AWS Shield + WAF</text>
+      <text x="264" y="148" text-anchor="middle" font-size="7" fill="var(--gcp)">Cloud Armor</text>
+
+      <!-- VPN / Private row -->
+      <rect x="20" y="166" width="280" height="28" rx="8" fill="white" stroke="#c2dece" stroke-width="1.5"/>
+      <text x="160" y="178" text-anchor="middle" font-size="8" font-weight="700" fill="var(--text-mid)">Private Connectivity</text>
+      <text x="66" y="188" text-anchor="middle" font-size="7" fill="var(--azure)">ExpressRoute</text>
+      <text x="166" y="188" text-anchor="middle" font-size="7" fill="var(--aws-dark)">Direct Connect</text>
+      <text x="264" y="188" text-anchor="middle" font-size="7" fill="var(--gcp)">Interconnect</text>
+
+      <!-- Connect arrows -->
+      <line x1="80" y1="110" x2="100" y2="126" stroke="#c2dece" stroke-width="1" marker-end="url(#arrow)"/>
+      <line x1="170" y1="110" x2="160" y2="126" stroke="#c2dece" stroke-width="1" marker-end="url(#arrow)"/>
+      <line x1="260" y1="110" x2="225" y2="126" stroke="#c2dece" stroke-width="1" marker-end="url(#arrow)"/>
+    </svg>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- TAB 4: BY CATEGORY (grouped diagrams) -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="section" id="tab-categories">
+  <div id="categoryDiagrams"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- TAB 5: ALL SERVICES (cards) -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="section" id="tab-services">
+  <div class="filter-scroll" id="filterBar"></div>
+  <div id="serviceCards"></div>
+</div>
+
+<footer>Built for <strong>AICloudOdyssey</strong> · Karthik Associates · 2025</footer>
+
+<script>
+/* ── DATA ── */
+const data = [
+  { cat:"Compute",    label:"Virtual Machines",       azure:"Virtual Machines",         azureNote:"IaaS VMs",                  aws:"EC2",                    awsNote:"Elastic Compute Cloud",     gcp:"Compute Engine",          gcpNote:"IaaS VMs" },
+  { cat:"Compute",    label:"App Hosting (PaaS)",      azure:"App Service",               azureNote:"Managed web hosting",       aws:"Elastic Beanstalk",      awsNote:"PaaS deployment",           gcp:"App Engine",              gcpNote:"Fully managed" },
+  { cat:"Compute",    label:"Containers / K8s",        azure:"AKS",                       azureNote:"Azure Kubernetes Service",  aws:"EKS / ECS",              awsNote:"Kubernetes + proprietary",  gcp:"GKE",                     gcpNote:"Google K8s Engine" },
+  { cat:"Compute",    label:"Container Registry",      azure:"Azure Container Registry",  azureNote:"",                          aws:"ECR",                    awsNote:"Elastic Container Reg.",    gcp:"Artifact Registry",       gcpNote:"" },
+  { cat:"Serverless", label:"Functions (FaaS)",        azure:"Azure Functions",           azureNote:"Event-driven",              aws:"Lambda",                 awsNote:"Industry standard",         gcp:"Cloud Functions",         gcpNote:"" },
+  { cat:"Serverless", label:"Workflow",                azure:"Logic Apps",                azureNote:"",                          aws:"Step Functions",         awsNote:"",                          gcp:"Cloud Workflows",         gcpNote:"" },
+  { cat:"Serverless", label:"Messaging Queue",         azure:"Service Bus",               azureNote:"",                          aws:"SQS / SNS",              awsNote:"",                          gcp:"Pub/Sub",                 gcpNote:"" },
+  { cat:"Serverless", label:"Event Bus",               azure:"Event Grid",                azureNote:"",                          aws:"EventBridge",            awsNote:"",                          gcp:"Eventarc",                gcpNote:"" },
+  { cat:"Storage",    label:"Object Storage",          azure:"Blob Storage",              azureNote:"Under Storage Account",     aws:"S3",                     awsNote:"Simple Storage Service",    gcp:"Cloud Storage (GCS)",     gcpNote:"" },
+  { cat:"Storage",    label:"File Storage",            azure:"Azure Files",               azureNote:"SMB / NFS",                 aws:"EFS",                    awsNote:"Elastic File System",       gcp:"Filestore",               gcpNote:"" },
+  { cat:"Storage",    label:"Block Storage",           azure:"Managed Disks",             azureNote:"",                          aws:"EBS",                    awsNote:"Elastic Block Store",       gcp:"Persistent Disk",         gcpNote:"" },
+  { cat:"Storage",    label:"Archival",                azure:"Blob Archive Tier",         azureNote:"",                          aws:"S3 Glacier",             awsNote:"",                          gcp:"Cloud Storage Archive",   gcpNote:"" },
+  { cat:"Database",   label:"Relational DB",           azure:"Azure SQL Database",        azureNote:"Managed SQL Server",        aws:"RDS",                    awsNote:"Relational DB Service",     gcp:"Cloud SQL",               gcpNote:"MySQL/PG/SQL Svr" },
+  { cat:"Database",   label:"NoSQL / Document",        azure:"Cosmos DB",                 azureNote:"Multi-model global",        aws:"DynamoDB",               awsNote:"Key-value + document",      gcp:"Firestore",               gcpNote:"" },
+  { cat:"Database",   label:"In-Memory Cache",         azure:"Azure Cache for Redis",     azureNote:"",                          aws:"ElastiCache",            awsNote:"Redis / Memcached",         gcp:"Memorystore",             gcpNote:"" },
+  { cat:"Database",   label:"Data Warehouse",          azure:"Azure Synapse Analytics",   azureNote:"",                          aws:"Redshift",               awsNote:"",                          gcp:"BigQuery",                gcpNote:"Serverless analytics" },
+  { cat:"Networking", label:"Virtual Network",         azure:"VNet",                      azureNote:"Virtual Network",           aws:"VPC",                    awsNote:"Virtual Private Cloud",     gcp:"VPC",                     gcpNote:"Global by default" },
+  { cat:"Networking", label:"Load Balancer (L7)",      azure:"Application Gateway",       azureNote:"",                          aws:"ALB",                    awsNote:"App Load Balancer",         gcp:"HTTP(S) Load Balancer",   gcpNote:"" },
+  { cat:"Networking", label:"CDN",                     azure:"Azure CDN / Front Door",    azureNote:"",                          aws:"CloudFront",             awsNote:"",                          gcp:"Cloud CDN",               gcpNote:"" },
+  { cat:"Networking", label:"DNS",                     azure:"Azure DNS",                 azureNote:"",                          aws:"Route 53",               awsNote:"",                          gcp:"Cloud DNS",               gcpNote:"" },
+  { cat:"Security",   label:"Secrets Management",      azure:"Key Vault",                 azureNote:"Keys, secrets, certs",      aws:"Secrets Manager / KMS",  awsNote:"",                          gcp:"Secret Manager",          gcpNote:"" },
+  { cat:"Security",   label:"Identity & Access",       azure:"Entra ID (Azure AD)",       azureNote:"",                          aws:"IAM",                    awsNote:"",                          gcp:"Cloud IAM",               gcpNote:"" },
+  { cat:"Security",   label:"Threat Detection",        azure:"Microsoft Sentinel",        azureNote:"SIEM / SOAR",               aws:"GuardDuty",              awsNote:"",                          gcp:"Security Command Ctr",    gcpNote:"" },
+  { cat:"Security",   label:"DDoS / WAF",              azure:"Azure DDoS + WAF",          azureNote:"",                          aws:"Shield + WAF",           awsNote:"",                          gcp:"Cloud Armor",             gcpNote:"" },
+  { cat:"DevOps",     label:"CI/CD Pipelines",         azure:"Azure DevOps / GH Actions", azureNote:"",                          aws:"CodePipeline/CodeBuild",  awsNote:"",                          gcp:"Cloud Build",             gcpNote:"" },
+  { cat:"DevOps",     label:"IaC",                     azure:"Bicep / ARM Templates",     azureNote:"",                          aws:"CloudFormation / CDK",   awsNote:"",                          gcp:"Deployment Manager",      gcpNote:"Terraform preferred" },
+  { cat:"DevOps",     label:"Artifact Repo",           azure:"Azure Artifacts",           azureNote:"",                          aws:"CodeArtifact",           awsNote:"",                          gcp:"Artifact Registry",       gcpNote:"" },
+  { cat:"Monitoring", label:"Metrics & Monitoring",    azure:"Azure Monitor",             azureNote:"",                          aws:"CloudWatch",             awsNote:"",                          gcp:"Cloud Monitoring",        gcpNote:"Operations Suite" },
+  { cat:"Monitoring", label:"Audit Logs",              azure:"Log Analytics",             azureNote:"",                          aws:"CloudTrail",             awsNote:"",                          gcp:"Cloud Logging",           gcpNote:"" },
+  { cat:"Monitoring", label:"APM / Tracing",           azure:"Application Insights",      azureNote:"",                          aws:"X-Ray",                  awsNote:"",                          gcp:"Cloud Trace",             gcpNote:"" },
+  { cat:"AI / ML",    label:"ML Platform",             azure:"Azure Machine Learning",    azureNote:"",                          aws:"SageMaker",              awsNote:"",                          gcp:"Vertex AI",               gcpNote:"" },
+  { cat:"AI / ML",    label:"Generative AI",           azure:"Azure OpenAI Service",      azureNote:"GPT-4, o1 series",          aws:"Bedrock",                awsNote:"Claude, Titan, Llama",      gcp:"Vertex AI Gemini",        gcpNote:"Gemini 1.5 Pro" },
+  { cat:"AI / ML",    label:"Vision / OCR",            azure:"Azure AI Vision",           azureNote:"",                          aws:"Rekognition",            awsNote:"",                          gcp:"Cloud Vision API",        gcpNote:"" },
+  { cat:"AI / ML",    label:"NLP / Language",          azure:"Azure AI Language",         azureNote:"",                          aws:"Comprehend",             awsNote:"",                          gcp:"Natural Language API",    gcpNote:"" },
+];
+
+const scores = [
+  { label:"Compute",         az:4, aw:5, gc:4 },
+  { label:"Storage",         az:4, aw:5, gc:4 },
+  { label:"Database",        az:4, aw:5, gc:4 },
+  { label:"Networking",      az:4, aw:4, gc:5 },
+  { label:"Security",        az:5, aw:4, gc:4 },
+  { label:"AI / ML",         az:5, aw:4, gc:4 },
+  { label:"DevOps",          az:5, aw:4, gc:4 },
+  { label:"Serverless",      az:4, aw:5, gc:3 },
+  { label:"Monitoring",      az:4, aw:5, gc:4 },
+  { label:"Pricing / Cost",  az:3, aw:3, gc:4 },
+  { label:"Market Share",    az:4, aw:5, gc:3 },
+  { label:"Enterprise",      az:5, aw:4, gc:3 },
+];
+
+const catIcons = {
+  "Compute":"⚙️","Serverless":"⚡","Storage":"💾","Database":"🗄️",
+  "Networking":"🌐","Security":"🔐","DevOps":"🔧","Monitoring":"📊","AI / ML":"🤖"
+};
+
+/* ── TABS ── */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ── SCORECARD ── */
+function buildScorecard() {
+  const container = document.getElementById('scorecardRows');
+  scores.forEach(row => {
+    const div = document.createElement('div');
+    div.className = 'score-row';
+    div.innerHTML = `
+      <div class="score-label">${row.label}</div>
+      <div class="score-dot-wrap">
+        ${[1,2,3,4,5].map(i=>`<div class="score-dot ${i<=row.az?'filled-az':'empty'}"></div>`).join('')}
+        <span class="score-num">${row.az}/5</span>
+      </div>
+      <div class="score-dot-wrap">
+        ${[1,2,3,4,5].map(i=>`<div class="score-dot ${i<=row.aw?'filled-aw':'empty'}"></div>`).join('')}
+        <span class="score-num">${row.aw}/5</span>
+      </div>
+      <div class="score-dot-wrap">
+        ${[1,2,3,4,5].map(i=>`<div class="score-dot ${i<=row.gc?'filled-gc':'empty'}"></div>`).join('')}
+        <span class="score-num">${row.gc}/5</span>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+/* ── CATEGORY DIAGRAMS ── */
+function buildCategoryDiagrams() {
+  const container = document.getElementById('categoryDiagrams');
+  const cats = [...new Set(data.map(d => d.cat))];
+  cats.forEach(cat => {
+    const rows = data.filter(d => d.cat === cat);
+    const div = document.createElement('div');
+    div.className = 'cat-diagram';
+    div.innerHTML = `
+      <div class="cat-diagram-header">
+        <span class="cat-diagram-icon">${catIcons[cat] || '📦'}</span>${cat}
+      </div>
+      <div class="cat-rows">
+        <div class="col-headers">
+          <div style="color:var(--text-light)">Service</div>
+          <div class="col-az">Azure</div>
+          <div class="col-aw">AWS</div>
+          <div class="col-gc">GCP</div>
+        </div>
+        ${rows.map(r => `
+          <div class="cat-service-row">
+            <div class="row-label">${r.label}</div>
+            <div class="row-az">${r.azure}${r.azureNote?`<br><span style="font-size:0.62rem;color:var(--text-light);font-weight:400;">${r.azureNote}</span>`:''}</div>
+            <div class="row-aw">${r.aws}${r.awsNote?`<br><span style="font-size:0.62rem;color:var(--text-light);font-weight:400;">${r.awsNote}</span>`:''}</div>
+            <div class="row-gc">${r.gcp}${r.gcpNote?`<br><span style="font-size:0.62rem;color:var(--text-light);font-weight:400;">${r.gcpNote}</span>`:''}</div>
+          </div>`).join('')}
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+/* ── SERVICE CARDS (all services tab) ── */
+let activeFilter = 'All';
+function buildFilters() {
+  const bar = document.getElementById('filterBar');
+  const cats = ['All', ...new Set(data.map(d => d.cat))];
+  cats.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'filter-btn' + (cat === 'All' ? ' active' : '');
+    btn.textContent = cat;
+    btn.onclick = () => {
+      activeFilter = cat;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderCards();
+    };
+    bar.appendChild(btn);
+  });
+}
+
+function renderCards() {
+  const container = document.getElementById('serviceCards');
+  container.innerHTML = '';
+  const filtered = activeFilter === 'All' ? data : data.filter(d => d.cat === activeFilter);
+  const cats = [...new Set(filtered.map(d => d.cat))];
+  cats.forEach(cat => {
+    const label = document.createElement('div');
+    label.className = 'cat-section-label';
+    label.textContent = (catIcons[cat] || '') + '  ' + cat;
+    container.appendChild(label);
+    filtered.filter(d => d.cat === cat).forEach(row => {
+      const card = document.createElement('div');
+      card.className = 'svc-card';
+      card.innerHTML = `
+        <div class="svc-card-header">
+          ${row.label}<span class="svc-cat-pill">${row.cat}</span>
+        </div>
+        <div class="svc-body">
+          <div class="svc-cell">
+            <div class="svc-provider az">Azure</div>
+            <div class="svc-name">${row.azure}</div>
+            ${row.azureNote ? `<div class="svc-note">${row.azureNote}</div>` : ''}
+          </div>
+          <div class="svc-cell">
+            <div class="svc-provider aw">AWS</div>
+            <div class="svc-name">${row.aws}</div>
+            ${row.awsNote ? `<div class="svc-note">${row.awsNote}</div>` : ''}
+          </div>
+          <div class="svc-cell">
+            <div class="svc-provider gc">GCP</div>
+            <div class="svc-name">${row.gcp}</div>
+            ${row.gcpNote ? `<div class="svc-note">${row.gcpNote}</div>` : ''}
+          </div>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  });
+}
+
+buildScorecard();
+buildCategoryDiagrams();
+buildFilters();
+renderCards();
+</script>
+</body>
+</html>
